@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>RSC Ratchaphruek Sports Club</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+:root{
+  --green-dark:#304d44;
+  --cream:#e3e6e3;
+}
+
+html,body{
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  font-family:'Outfit',sans-serif;
+  background:#304d44;
+  user-select:none;
+}
+
+#coverA,
+#coverB,
+#gifbg{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+}
+
+#coverA,
+#coverB{
+  z-index:0;
+  transition:opacity 1.4s ease;
+}
+
+#coverA{
+  opacity:1;
+}
+
+#coverB{
+  opacity:0;
+}
+
+#gifbg{
+  z-index:0;
+  opacity:0;
+  transition:opacity 1s ease;
+}
+
+#overlay{
+  position:fixed;
+  inset:0;
+  z-index:1;
+  background:
+  linear-gradient(
+    to bottom,
+    rgba(28,45,40,.78),
+    rgba(48,77,68,.36),
+    rgba(28,45,40,.88)
+  );
+}
+
+#ballCanvas{
+  position:fixed;
+  inset:0;
+  z-index:2;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+}
+
+#interact{
+  position:fixed;
+  inset:0;
+  z-index:3;
+}
+
+#ui{
+  position:fixed;
+  inset:0;
+  z-index:4;
+  pointer-events:none;
+}
+
+#logo-wrap{
+  position:absolute;
+  top:10%;
+  left:50%;
+  transform:translateX(-50%);
+  width:100%;
+  display:flex;
+  justify-content:center;
+}
+
+#logo-wrap img{
+  width:clamp(145px,34vw,285px);
+}
+
+#buttons{
+  pointer-events:all;
+  position:absolute;
+  top:53%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+  width:100%;
+  align-items:center;
+  padding:0 24px;
+}
+
+.btn{
+  position:relative;
+  width:clamp(245px,82vw,420px);
+  padding:18px 28px;
+  border-radius:18px;
+  font-weight:800;
+  font-size:clamp(14px,3.5vw,17px);
+  letter-spacing:2px;
+  text-transform:uppercase;
+  text-decoration:none;
+  text-align:center;
+  color:var(--cream);
+  overflow:hidden;
+  cursor:pointer;
+  backdrop-filter:blur(24px) saturate(180%);
+  border:1.5px solid rgba(255,255,255,.24);
+
+  box-shadow:
+  0 10px 40px rgba(0,0,0,.34),
+  inset 1px 1px 4px rgba(255,255,255,.08);
+}
+
+.btn-book{
+  background:rgba(145,116,92,.22);
+}
+
+.btn-event{
+  background:rgba(48,77,68,.24);
+}
+
+#footer-note{
+  position:absolute;
+  bottom:7%;
+  left:50%;
+  transform:translateX(-50%);
+  color:rgba(227,230,227,.75);
+  font-size:11px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+}
+
+/* POPUP */
+
+#phonePopup{
+  position:fixed;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  z-index:100;
+  width:min(88vw,360px);
+  padding:30px;
+  border-radius:24px;
+  background:rgba(48,77,68,.96);
+  backdrop-filter:blur(24px);
+  color:#e3e6e3;
+  text-align:center;
+  box-shadow:0 20px 80px rgba(0,0,0,.5);
+  display:none;
+}
+
+#phonePopup p{
+  font-size:12px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  margin-bottom:14px;
+  opacity:.8;
+}
+
+#phonePopup h2{
+  font-size:30px;
+  margin-bottom:24px;
+}
+
+#copyPhone{
+  width:100%;
+  padding:16px;
+  border-radius:16px;
+  border:0;
+  font-weight:800;
+  font-size:15px;
+  cursor:pointer;
+}
+
+#closePopup{
+  position:absolute;
+  right:14px;
+  top:10px;
+  background:none;
+  border:0;
+  color:#e3e6e3;
+  font-size:30px;
+  cursor:pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- COVER IMAGES -->
+<img id="coverA" src="">
+<img id="coverB" src="">
+
+<!-- MAIN GIF -->
+<img id="gifbg" src="media/RSC Website.gif">
+
+<div id="overlay"></div>
+
+<canvas id="ballCanvas"></canvas>
+
+<div id="interact"></div>
+
+<div id="ui">
+
+  <div id="logo-wrap">
+    <img src="media/RSC Logo.png">
+  </div>
+
+  <div id="buttons">
+
+    <a
+      class="btn btn-book"
+      href="https://line.me/R/ti/p/@rsc.th"
+      target="_blank"
+      rel="noopener"
+    >
+      Book Now
+    </a>
+
+    <a
+      class="btn btn-event"
+      href="tel:0628944998"
+      id="enquiryBtn"
+    >
+      Event or Business Enquiries
+    </a>
+
+  </div>
+
+  <div id="footer-note">
+    Ratchaphruek Sports Club
+  </div>
+
+</div>
+
+<!-- POPUP -->
+
+<div id="phonePopup">
+
+  <button id="closePopup">×</button>
+
+  <p>Event or Business Enquiries</p>
+
+  <h2>062 894 4998</h2>
+
+  <button id="copyPhone">
+    Copy Number
+  </button>
+
+</div>
+
+<script>
+
+/* =========================
+   AUTO COVER SLIDESHOW
+========================= */
+
+const coverA = document.getElementById("coverA");
+const coverB = document.getElementById("coverB");
+const gifbg = document.getElementById("gifbg");
+
+const coverFormats = [
+  "png",
+  "jpg",
+  "jpeg",
+  "webp",
+  "gif"
+];
+
+let coverImages = [];
+let coverIndex = 0;
+let showingA = true;
+let coverTimer;
+
+function testImage(src){
+
+  return new Promise(resolve=>{
+
+    const img = new Image();
+
+    img.onload = ()=>resolve(src);
+
+    img.onerror = ()=>resolve(null);
+
+    img.src = src;
+  });
+}
+
+async function findImageByNumber(number){
+
+  for(const ext of coverFormats){
+
+    const src = `media/Cover/${number}.${ext}`;
+
+    const found = await testImage(src);
+
+    if(found) return found;
+  }
+
+  return null;
+}
+
+async function loadCoverImages(){
+
+  let number = 1;
+
+  while(true){
+
+    const found = await findImageByNumber(number);
+
+    if(!found) break;
+
+    coverImages.push(found);
+
+    number++;
+  }
+
+  if(coverImages.length > 0){
+
+    coverA.src = coverImages[0];
+
+    if(coverImages.length > 1){
+
+      coverB.src = coverImages[1];
+    }
+
+    startCoverSlideshow();
+  }
+}
+
+function startCoverSlideshow(){
+
+  coverTimer = setInterval(()=>{
+
+    if(coverImages.length < 2) return;
+
+    coverIndex = (coverIndex + 1) % coverImages.length;
+
+    const nextImage = coverImages[coverIndex];
+
+    if(showingA){
+
+      coverB.src = nextImage;
+
+      coverB.style.opacity = "1";
+
+      coverA.style.opacity = "0";
+
+    }else{
+
+      coverA.src = nextImage;
+
+      coverA.style.opacity = "1";
+
+      coverB.style.opacity = "0";
+    }
+
+    showingA = !showingA;
+
+  },5000);
+}
+
+function removeCoverAndShowGif(){
+
+  clearInterval(coverTimer);
+
+  gifbg.style.opacity = "0.9";
+
+  setTimeout(()=>{
+
+    coverA.style.display = "none";
+
+    coverB.style.display = "none";
+
+  },1200);
+}
+
+gifbg.addEventListener("load", removeCoverAndShowGif);
+
+loadCoverImages();
+
+
+/* =========================
+   PHONE POPUP
+========================= */
+
+const enquiryBtn = document.getElementById("enquiryBtn");
+
+const phonePopup = document.getElementById("phonePopup");
+
+const closePopup = document.getElementById("closePopup");
+
+const copyPhone = document.getElementById("copyPhone");
+
+function isPhoneDevice(){
+
+  return /Android|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+}
+
+enquiryBtn.addEventListener("click",e=>{
+
+  if(!isPhoneDevice()){
+
+    e.preventDefault();
+
+    phonePopup.style.display = "block";
+  }
+});
+
+closePopup.addEventListener("click",()=>{
+
+  phonePopup.style.display = "none";
+});
+
+copyPhone.addEventListener("click",async()=>{
+
+  await navigator.clipboard.writeText("0628944998");
+
+  copyPhone.textContent = "Copied!";
+});
+
+
+/* =========================
+   BALL ANIMATION
+========================= */
+
+const canvas = document.getElementById("ballCanvas");
+
+const ctx = canvas.getContext("2d");
+
+const interact = document.getElementById("interact");
+
+let w,h,dpr;
+
+let balls=[];
+
+let tiltX = 0;
+
+let tiltY = 0;
+
+async function enableTilt(){
+
+  try{
+
+    if(
+      typeof DeviceOrientationEvent !== "undefined" &&
+      typeof DeviceOrientationEvent.requestPermission === "function"
+    ){
+
+      const permission = await DeviceOrientationEvent.requestPermission();
+
+      if(permission !== "granted") return;
+    }
+
+    window.addEventListener("deviceorientation",e=>{
+
+      const gamma = e.gamma || 0;
+
+      const beta = e.beta || 0;
+
+      tiltX = Math.max(-1,Math.min(1,gamma / 35));
+
+      tiltY = Math.max(-1,Math.min(1,(beta - 35) / 35));
+    });
+
+  }catch(err){}
+}
+
+document.addEventListener("touchstart",enableTilt,{once:true});
+
+function resize(){
+
+  dpr=Math.min(window.devicePixelRatio||1,2);
+
+  w=window.innerWidth;
+
+  h=window.innerHeight;
+
+  canvas.width=w*dpr;
+
+  canvas.height=h*dpr;
+
+  canvas.style.width=w+"px";
+
+  canvas.style.height=h+"px";
+
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+
+  initBalls();
+}
+
+window.addEventListener("resize",resize);
+
+function rand(min,max){
+
+  return Math.random()*(max-min)+min;
+}
+
+function ballR(){
+
+  const vw=window.innerWidth;
+
+  if(vw<430) return rand(18,25);
+
+  if(vw<768) return rand(21,30);
+
+  if(vw<1100) return rand(24,35);
+
+  return rand(28,42);
+}
+
+function countBalls(){
+
+  const vw = window.innerWidth;
+
+  if(vw < 430) return 12;
+
+  if(vw < 768) return 18;
+
+  if(vw < 1100) return 28;
+
+  return 42;
+}
+
+function drawTennisBall(x,y,r){
+
+  ctx.save();
+
+  ctx.translate(x,y);
+
+  const g=ctx.createRadialGradient(-r*.35,-r*.4,r*.12,0,0,r);
+
+  g.addColorStop(0,"#f6ff72");
+
+  g.addColorStop(.35,"#d8f243");
+
+  g.addColorStop(.75,"#9fc526");
+
+  g.addColorStop(1,"#6f8d1a");
+
+  ctx.beginPath();
+
+  ctx.arc(0,0,r,0,Math.PI*2);
+
+  ctx.fillStyle=g;
+
+  ctx.fill();
+
+  ctx.strokeStyle="rgba(255,255,255,.82)";
+
+  ctx.lineWidth=r*.12;
+
+  ctx.beginPath();
+
+  ctx.arc(-r*.95,0,r*.78,-1.05,1.05);
+
+  ctx.stroke();
+
+  ctx.beginPath();
+
+  ctx.arc(r*.95,0,r*.78,Math.PI-1.05,Math.PI+1.05);
+
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawPickleBall(x,y,r){
+
+  ctx.save();
+
+  ctx.translate(x,y);
+
+  const g=ctx.createRadialGradient(-r*.35,-r*.4,r*.10,0,0,r);
+
+  g.addColorStop(0,"#fff176");
+
+  g.addColorStop(.3,"#ffe033");
+
+  g.addColorStop(.65,"#f5c000");
+
+  g.addColorStop(1,"#c89000");
+
+  ctx.beginPath();
+
+  ctx.arc(0,0,r,0,Math.PI*2);
+
+  ctx.fillStyle=g;
+
+  ctx.fill();
+
+  const holes=[
+    [-0.42,-0.52],[0,-0.56],[0.42,-0.52],
+    [-0.62,-0.25],[-0.25,-0.25],[0.25,-0.25],[0.62,-0.25],
+    [-0.55,0],[0,0],[0.55,0],
+    [-0.62,0.25],[-0.25,0.25],[0.25,0.25],[0.62,0.25],
+    [-0.42,0.52],[0,0.56],[0.42,0.52]
+  ];
+
+  for(const [px,py] of holes){
+
+    const hx=px*r;
+
+    const hy=py*r;
+
+    ctx.beginPath();
+
+    ctx.arc(hx,hy,r*.085,0,Math.PI*2);
+
+    ctx.fillStyle="rgba(20,18,6,.62)";
+
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+function makeBall(){
+
+  const r=ballR();
+
+  return{
+
+    type:Math.random()<.5?"tennis":"pickle",
+
+    x:rand(r,w-r),
+
+    y:-rand(50,h*1.8),
+
+    r,
+
+    vx:rand(-1.5,1.5),
+
+    vy:rand(2.5,7),
+
+    angle:rand(0,Math.PI*2),
+
+    spin:0
+  };
+}
+
+function initBalls(){
+
+  balls=[];
+
+  const n=countBalls();
+
+  for(let i=0;i<n;i++){
+
+    balls.push(makeBall());
+  }
+}
+
+let ptr={
+  x:-999,
+  y:-999,
+  active:false
+};
+
+interact.addEventListener("pointermove",e=>{
+
+  ptr.x=e.clientX;
+
+  ptr.y=e.clientY;
+
+  ptr.active=true;
+});
+
+interact.addEventListener("pointerdown",e=>{
+
+  ptr.x=e.clientX;
+
+  ptr.y=e.clientY;
+
+  ptr.active=true;
+
+  for(const b of balls){
+
+    const dx=b.x-ptr.x;
+
+    const dy=b.y-ptr.y;
+
+    const d=Math.sqrt(dx*dx+dy*dy)||1;
+
+    if(d<210){
+
+      const f=(210-d)/210;
+
+      b.vx+=(dx/d)*f*8.5;
+
+      b.vy+=(dy/d)*f*5.2;
+    }
+  }
+});
+
+interact.addEventListener("pointerleave",()=>{
+
+  ptr.active=false;
+});
+
+function update(){
+
+  const FLOOR=h-14;
+
+  for(const b of balls){
+
+    if(ptr.active){
+
+      const dx=b.x-ptr.x;
+
+      const dy=b.y-ptr.y;
+
+      const d=Math.sqrt(dx*dx+dy*dy)||1;
+
+      if(d<210){
+
+        const f=(210-d)/210;
+
+        b.vx+=(dx/d)*f*.95;
+
+        b.vy+=(dy/d)*f*.55;
+      }
+    }
+
+    b.vx += tiltX * 0.22;
+
+    b.vy += tiltY * 0.22;
+
+    b.vy+=0.18;
+
+    b.vx*=0.992;
+
+    b.vy*=0.996;
+
+    b.x+=b.vx;
+
+    b.y+=b.vy;
+
+    b.angle+=b.vx*.006+b.spin;
+
+    b.spin*=0.93;
+
+    if(b.x<b.r){
+
+      b.x=b.r;
+
+      b.vx*=-0.72;
+    }
+
+    if(b.x>w-b.r){
+
+      b.x=w-b.r;
+
+      b.vx*=-0.72;
+    }
+
+    if(b.y<b.r){
+
+      b.y=b.r;
+
+      b.vy*=-0.72;
+    }
+
+    if(b.y>FLOOR-b.r){
+
+      b.y=FLOOR-b.r;
+
+      b.vy*=-0.58;
+
+      b.vx*=0.84;
+
+      if(Math.abs(b.vy)<0.55 && Math.abs(b.vx)<0.12){
+
+        b.vy=0;
+
+        b.vx=0;
+      }
+    }
+  }
+
+  for(let i=0;i<balls.length;i++){
+
+    for(let j=i+1;j<balls.length;j++){
+
+      const a=balls[i];
+
+      const b=balls[j];
+
+      const dx=b.x-a.x;
+
+      const dy=b.y-a.y;
+
+      const dist=Math.sqrt(dx*dx+dy*dy)||1;
+
+      const minDist=a.r+b.r;
+
+      if(dist<minDist){
+
+        const nx=dx/dist;
+
+        const ny=dy/dist;
+
+        const overlap=minDist-dist;
+
+        a.x-=nx*overlap*.5;
+
+        a.y-=ny*overlap*.5;
+
+        b.x+=nx*overlap*.5;
+
+        b.y+=ny*overlap*.5;
+
+        const tx=-ny;
+
+        const ty=nx;
+
+        const dpTanA=a.vx*tx+a.vy*ty;
+
+        const dpTanB=b.vx*tx+b.vy*ty;
+
+        const dpNormA=a.vx*nx+a.vy*ny;
+
+        const dpNormB=b.vx*nx+b.vy*ny;
+
+        a.vx=tx*dpTanA+nx*dpNormB*.88;
+
+        a.vy=ty*dpTanA+ny*dpNormB*.88;
+
+        b.vx=tx*dpTanB+nx*dpNormA*.88;
+
+        b.vy=ty*dpTanB+ny*dpNormA*.88;
+      }
+    }
+  }
+}
+
+function draw(){
+
+  ctx.clearRect(0,0,w,h);
+
+  for(const b of balls){
+
+    ctx.save();
+
+    ctx.translate(b.x,b.y);
+
+    ctx.rotate(b.angle);
+
+    ctx.translate(-b.x,-b.y);
+
+    if(b.type==="tennis"){
+
+      drawTennisBall(b.x,b.y,b.r);
+
+    }else{
+
+      drawPickleBall(b.x,b.y,b.r);
+    }
+
+    ctx.restore();
+  }
+}
+
+function loop(){
+
+  update();
+
+  draw();
+
+  requestAnimationFrame(loop);
+}
+
+resize();
+
+loop();
+
+</script>
+
+</body>
+</html>
